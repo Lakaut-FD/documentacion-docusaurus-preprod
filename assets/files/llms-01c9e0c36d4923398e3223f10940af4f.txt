@@ -41,9 +41,14 @@ iframe y solo recibe una credencial efímera.
 
 ## Reglas que no se negocian
 
-- `SIGNING` autentica solo con OTP por SMS (`auth.sms.v1`): mandá `email` y `phone` al
-  crear la sesión y no pidas otro perfil (`422 AUTHENTICATION_PROFILE_NOT_ALLOWED`). El
+- `SIGNING` autentica solo con OTP por SMS (`auth.sms.v1`): mandá `email` (o
+  `documentLookup`) y, recomendado, `phone` al crear la sesión, y no pidas otro perfil
+  (`422 AUTHENTICATION_PROFILE_NOT_ALLOWED`). Sin `phone`, Auth decide si la cuenta del
+  titular tiene otro destino y, si no lo tiene, responde `400 INVALID_REQUEST`. El
   titular puede cambiar una vez a OTP por email desde la Hosted UI.
+- Para elegir el certificado: `documentLookup` (`DNI` + `sexo`, `CUIL`, `CUIT` o
+  `PASAPORTE`, solo dígitos), `sessions.listCertificates()` y `certificateId`. Los tres son
+  server-side only.
 - La API key vive solo en el backend. El browser recibe exactamente lo que devuelve
   `toRendererContext()`: `sessionId`, `clientToken`, `clientTokenExpiresAt`,
   `hostedUiOrigin` (un origen, no una URL completa), `allowedOrigin`, `environment` y, si

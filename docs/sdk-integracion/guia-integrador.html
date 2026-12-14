@@ -5,7 +5,7 @@
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Guía completa para integradores | Lakaut AC</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://lakaut-fd.github.io/documentacion-docusaurus-preprod/img/docusaurus-social-card.jpg"><meta data-rh="true" name="twitter:image" content="https://lakaut-fd.github.io/documentacion-docusaurus-preprod/img/docusaurus-social-card.jpg"><meta data-rh="true" property="og:url" content="https://lakaut-fd.github.io/documentacion-docusaurus-preprod/docs/sdk-integracion/guia-integrador"><meta data-rh="true" property="og:locale" content="es"><meta data-rh="true" name="docusaurus_locale" content="es"><meta data-rh="true" name="docsearch:language" content="es"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Guía completa para integradores | Lakaut AC"><meta data-rh="true" name="description" content="Esta es la entrada recomendada para integrar la candidata 0.1.0-rc.115. Una capacidad"><meta data-rh="true" property="og:description" content="Esta es la entrada recomendada para integrar la candidata 0.1.0-rc.115. Una capacidad"><link data-rh="true" rel="icon" href="/documentacion-docusaurus-preprod/img/lakaut-logo.svg"><link data-rh="true" rel="canonical" href="https://lakaut-fd.github.io/documentacion-docusaurus-preprod/docs/sdk-integracion/guia-integrador"><link data-rh="true" rel="alternate" href="https://lakaut-fd.github.io/documentacion-docusaurus-preprod/docs/sdk-integracion/guia-integrador" hreflang="es"><link data-rh="true" rel="alternate" href="https://lakaut-fd.github.io/documentacion-docusaurus-preprod/docs/sdk-integracion/guia-integrador" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SDK de Integración","item":"https://lakaut-fd.github.io/documentacion-docusaurus-preprod/docs/sdk"},{"@type":"ListItem","position":2,"name":"Guía completa para integradores","item":"https://lakaut-fd.github.io/documentacion-docusaurus-preprod/docs/sdk-integracion/guia-integrador"}]}</script><link rel="alternate" type="application/rss+xml" href="/documentacion-docusaurus-preprod/blog/rss.xml" title="Lakaut AC RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/documentacion-docusaurus-preprod/blog/atom.xml" title="Lakaut AC Atom Feed"><link rel="stylesheet" href="/documentacion-docusaurus-preprod/assets/css/styles.1783dd37.css">
-<script src="/documentacion-docusaurus-preprod/assets/js/runtime~main.bc29d58e.js" defer="defer"></script>
+<script src="/documentacion-docusaurus-preprod/assets/js/runtime~main.e13ce4e7.js" defer="defer"></script>
 <script src="/documentacion-docusaurus-preprod/assets/js/main.729818e3.js" defer="defer"></script>
 </head>
 <body>
@@ -64,8 +64,12 @@ perfil selecciona los factores. Los perfiles modelados son <code>auth.email.v1</
 perfil, se usa el default del recorrido:</p>
 <ul>
 <li class=""><code>SIGNING</code> usa <strong>solo</strong> <code>auth.sms.v1</code> (OTP por SMS, con cambio opcional a email una vez
-por sesión). Exige <code>email</code> y <code>phone</code>; pedir otro perfil devuelve
-<code>422 AUTHENTICATION_PROFILE_NOT_ALLOWED</code>.</li>
+por sesión). Exige <code>email</code> (o <code>documentLookup</code>); <code>phone</code> es recomendable pero ya no
+obligatorio si la cuenta del titular tiene un destino propio para el OTP. Pedir otro
+perfil devuelve <code>422 AUTHENTICATION_PROFILE_NOT_ALLOWED</code>.</li>
+<li class="">Para firmar con un certificado puntual, o encontrarlo por DNI, CUIL, CUIT o pasaporte,
+usá <code>documentLookup</code>, <code>listCertificates()</code> y <code>certificateId</code> — ver
+<a class="" href="/documentacion-docusaurus-preprod/docs/sdk-integracion/backend-sesiones#elegir-el-certificado-del-titular">Elegir el certificado del titular</a>.</li>
 <li class=""><code>ONBOARDING</code> y <code>ONBOARDING_AND_SIGNING</code> usan solo <code>auth.email-sms.v1</code> y exigen
 <code>identitySubject</code> (DNI de 7 u 8 dígitos y sexo <code>M</code>/<code>F</code>): Hosted UI ya no los pide y,
 sin ellos, la sesión no se crea (<code>422 IDENTITY_SUBJECT_REQUIRED</code>).</li>

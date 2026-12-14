@@ -5,7 +5,7 @@
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Flujos e identidad | Lakaut AC</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://lakaut-fd.github.io/documentacion-docusaurus-preprod/img/docusaurus-social-card.jpg"><meta data-rh="true" name="twitter:image" content="https://lakaut-fd.github.io/documentacion-docusaurus-preprod/img/docusaurus-social-card.jpg"><meta data-rh="true" property="og:url" content="https://lakaut-fd.github.io/documentacion-docusaurus-preprod/docs/sdk-integracion/flujos-identidad"><meta data-rh="true" property="og:locale" content="es"><meta data-rh="true" name="docusaurus_locale" content="es"><meta data-rh="true" name="docsearch:language" content="es"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Flujos e identidad | Lakaut AC"><meta data-rh="true" name="description" content="Autenticación por perfil"><meta data-rh="true" property="og:description" content="Autenticación por perfil"><link data-rh="true" rel="icon" href="/documentacion-docusaurus-preprod/img/lakaut-logo.svg"><link data-rh="true" rel="canonical" href="https://lakaut-fd.github.io/documentacion-docusaurus-preprod/docs/sdk-integracion/flujos-identidad"><link data-rh="true" rel="alternate" href="https://lakaut-fd.github.io/documentacion-docusaurus-preprod/docs/sdk-integracion/flujos-identidad" hreflang="es"><link data-rh="true" rel="alternate" href="https://lakaut-fd.github.io/documentacion-docusaurus-preprod/docs/sdk-integracion/flujos-identidad" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SDK de Integración","item":"https://lakaut-fd.github.io/documentacion-docusaurus-preprod/docs/sdk"},{"@type":"ListItem","position":2,"name":"Flujos e identidad","item":"https://lakaut-fd.github.io/documentacion-docusaurus-preprod/docs/sdk-integracion/flujos-identidad"}]}</script><link rel="alternate" type="application/rss+xml" href="/documentacion-docusaurus-preprod/blog/rss.xml" title="Lakaut AC RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/documentacion-docusaurus-preprod/blog/atom.xml" title="Lakaut AC Atom Feed"><link rel="stylesheet" href="/documentacion-docusaurus-preprod/assets/css/styles.1783dd37.css">
-<script src="/documentacion-docusaurus-preprod/assets/js/runtime~main.bc29d58e.js" defer="defer"></script>
+<script src="/documentacion-docusaurus-preprod/assets/js/runtime~main.e13ce4e7.js" defer="defer"></script>
 <script src="/documentacion-docusaurus-preprod/assets/js/main.729818e3.js" defer="defer"></script>
 </head>
 <body>
@@ -45,6 +45,12 @@ al código correspondiente.</p>
 (<code>422 IDENTITY_SUBJECT_REQUIRED</code>) y Hosted UI no los pide al titular. Aun así, la
 validación de identidad y RENAPER se realiza siempre. Ver
 <a class="" href="/documentacion-docusaurus-preprod/docs/sdk-integracion/backend-sesiones#enviar-dni-y-sexo-desde-el-backend">Enviar DNI y sexo desde el backend</a>.</p>
+<p>Antes de abrir la validación biométrica, Lakaut consulta RENAPER con ese DNI y sexo. Si
+RENAPER no tiene a la persona (<code>identity_subject_not_found</code>) o la tiene sin CUIL
+(<code>identity_cuil_missing</code>), la Hosted UI muestra una pantalla final y el flujo termina con
+<code>retryable: false</code>; si RENAPER no responde, emite <code>identity_registry_unavailable</code>
+(reintentable). Ver
+<a class="" href="/documentacion-docusaurus-preprod/docs/sdk-integracion/backend-sesiones#precontrol-contra-renaper">Precontrol contra RENAPER</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="firma">Firma<a href="#firma" class="hash-link" aria-label="Enlace directo al Firma" title="Enlace directo al Firma" translate="no">​</a></h2>
 <p><code>SIGNING</code> está pensado para una persona que ya posee un certificado:</p>
 <ol>
@@ -69,6 +75,11 @@ sin consecuencias);</li>
 </ol>
 <p>Qué implica para tu integración:</p>
 <ul>
+<li class=""><strong>Lakaut verifica que el <code>identitySubject</code> sea el titular del certificado</strong> antes de
+mostrar el reemplazo de clave. Si el DNI de la sesión no es el del titular, la Hosted UI
+muestra una pantalla final sin acciones y emite <code>lakaut.flow.failed</code> con
+<code>errorCode: &quot;certificate_holder_mismatch&quot;</code> (<code>IDENTITY_SUBJECT_MISMATCH</code> en Auth). También
+aplica el <a class="" href="/documentacion-docusaurus-preprod/docs/sdk-integracion/backend-sesiones#precontrol-contra-renaper">precontrol contra RENAPER</a>.</li>
 <li class=""><strong>Lakaut verifica que el certificado nuevo sea de la misma persona.</strong> Si la identidad no
 coincide con la del certificado existente, la emisión se corta con
 <code>CERTIFICATE_IDENTITY_MISMATCH</code>.</li>
@@ -83,10 +94,12 @@ esperes ningún evento por eso.</li>
 certificado&quot;, y están pendientes de actualización. El comportamiento es el descripto
 arriba: se emite un certificado nuevo y el anterior no se revoca en el momento.</p></div></div>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="autenticación-en-firma-solo-sms">Autenticación en firma: solo SMS<a href="#autenticación-en-firma-solo-sms" class="hash-link" aria-label="Enlace directo al Autenticación en firma: solo SMS" title="Enlace directo al Autenticación en firma: solo SMS" translate="no">​</a></h3>
-<p>La firma se ofrece con un único segundo factor, el <strong>OTP por SMS</strong> (<code>auth.sms.v1</code>). Por
-eso tu backend tiene que mandar <code>email</code> y <code>phone</code> al crear la sesión, y no puede pedir
-otro perfil: <code>auth.email.v1</code> o <code>auth.email-sms.v1</code> se rechazan con
-<code>AUTHENTICATION_PROFILE_NOT_ALLOWED</code>.</p>
+<p>La firma se ofrece con un único perfil, el <strong>OTP por SMS</strong> (<code>auth.sms.v1</code>), y no se puede
+pedir otro: <code>auth.email.v1</code> o <code>auth.email-sms.v1</code> se rechazan con
+<code>AUTHENTICATION_PROFILE_NOT_ALLOWED</code>. Tu backend tiene que mandar <code>email</code> (o
+<code>documentLookup</code>) al crear la sesión. <code>phone</code> es recomendable pero el SDK ya no lo exige:
+si la cuenta del titular tiene teléfono, o puede recibir el código por email, alcanza sin
+él. Ver <a class="" href="/documentacion-docusaurus-preprod/docs/sdk-integracion/backend-sesiones#campos-de-creaci%C3%B3n">Campos de creación</a>.</p>
 <p>Si el titular no tiene el celular disponible (robo, pérdida, rotura) o el SMS no llega,
 la pantalla del código le ofrece <strong>una vez</strong> recibirlo por email. El cambio:</p>
 <ul>
@@ -95,8 +108,11 @@ la pantalla del código le ofrece <strong>una vez</strong> recibirlo por email. 
 <li class="">no modifica la preferencia de segundo factor de la cuenta del titular.</li>
 </ul>
 <p>Si el email del titular ya tiene una cuenta en Lakaut con teléfono registrado, el SMS va
-a ese teléfono y no al que mandó tu backend. Ver
-<a class="" href="/documentacion-docusaurus-preprod/docs/sdk-integracion/backend-sesiones#campos-de-creaci%C3%B3n">Backend y sesiones</a>.</p>
+a ese teléfono y no al que mandó tu backend; si la cuenta no tiene teléfono, el código va
+a su email. Ver <a class="" href="/documentacion-docusaurus-preprod/docs/sdk-integracion/backend-sesiones#campos-de-creaci%C3%B3n">Backend y sesiones</a>.</p>
+<p>Si el titular tiene más de un certificado, o lo identificás por documento y no por email,
+podés elegir con qué certificado firma — ver
+<a class="" href="/documentacion-docusaurus-preprod/docs/sdk-integracion/backend-sesiones#elegir-el-certificado-del-titular">Elegir el certificado del titular</a>.</p>
 <p>Si tu backend no sabe si el titular tiene un certificado vigente, ejecutá
 <code>sessions.getSigningEligibility({ externalUserRef, email })</code> antes de crear la sesión.
 La respuesta recomienda <code>SIGNING</code>, <code>ONBOARDING_AND_SIGNING</code>, esperar o contactar a
